@@ -8,8 +8,7 @@
 ---
 
 ## 🔗 Project Links
-- **Live Website:** `[Insert Your GitHub Pages / Vercel URL Here]`
-- **GitHub Repository:** `[Insert Your Public GitHub Repository URL Here]`
+- **GitHub Repository:** `[https://github.com/Hariharan417/project-agent.git]`
 - **Demo Video (YouTube):** `[Insert Your Unlisted/Public YouTube Demo Link Here]`
 - **Internship Portal:** https://freeinternships.in
 
