@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ProjectPro – Client Project Management Platform</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Login / Register Screen -->
+  <div id="auth-screen" class="auth-overlay">
+    <div class="auth-card">
+      <div class="auth-logo"><i class="fa-solid fa-diagram-project"></i> ProjectPro</div>
+      <p class="auth-subtitle">Client Project Management &amp; Collaboration Platform</p>
+      <form id="login-form">
+        <div class="form-group">
+          <label>Full Name / Email</label>
+          <input type="text" id="auth-user" value="Aarav Mehta" required />
+        </div>
+        <div class="form-group">
+          <label>Select Role</label>
+          <select id="auth-role">
+            <option value="Project Manager">Project Manager</option>
+            <option value="Admin">Admin</option>
+            <option value="Team Member">Team Member</option>
+            <option value="Client">Client</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" value="projectpro123" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Sign In to Workspace</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <div id="app-wrapper" class="app-container hidden">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <i class="fa-solid fa-diagram-project"></i>
+        <span>ProjectPro</span>
+        <button class="close-sidebar" id="close-sidebar"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <ul class="nav-links">
+        <li><a href="#" class="nav-item active" data-target="dashboard"><i class="fa-solid fa-chart-pie"></i> Dashboard</a></li>
+        <li><a href="#" class="nav-item" data-target="projects"><i class="fa-solid fa-folder-open"></i> Projects</a></li>
+        <li><a href="#" class="nav-item" data-target="tasks"><i class="fa-solid fa-list-check"></i> Tasks &amp; Kanban</a></li>
+        <li><a href="#" class="nav-item" data-target="milestones"><i class="fa-solid fa-flag-checkered"></i> Milestones</a></li>
+        <li><a href="#" class="nav-item" data-target="timelogs"><i class="fa-solid fa-stopwatch"></i> Time Tracking</a></li>
+        <li><a href="#" class="nav-item" data-target="clients"><i class="fa-solid fa-building"></i> Clients</a></li>
+        <li><a href="#" class="nav-item" data-target="files"><i class="fa-solid fa-file-arrow-up"></i> File Sharing</a></li>
+        <li><a href="#" class="nav-item" data-target="team"><i class="fa-solid fa-users-gear"></i> Team</a></li>
+        <li><a href="#" class="nav-item" data-target="reports"><i class="fa-solid fa-chart-column"></i> Reports</a></li>
+      </ul>
+      <div class="sidebar-footer">
+        <button id="reset-demo-btn" class="btn btn-outline btn-sm btn-block">Reset Sample Data</button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <header class="top-bar">
+        <div class="top-left">
+          <button id="menu-toggle" class="menu-btn"><i class="fa-solid fa-bars"></i></button>
+          <h2 id="page-title">Dashboard Overview</h2>
+        </div>
+        <div class="top-right">
+          <span class="user-badge" id="logged-user-badge"><i class="fa-solid fa-user-check"></i> Aarav Mehta (Project Manager)</span>
+          <button id="logout-btn" class="btn btn-outline btn-sm">Logout</button>
+        </div>
+      </header>
+
+      <!-- 1. DASHBOARD -->
+      <section id="dashboard" class="module-section active">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-icon"><i class="fa-solid fa-briefcase"></i></div>
+            <div><p class="kpi-label">Active Projects</p><h3 id="kpi-projects">0</h3></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon"><i class="fa-solid fa-tasks"></i></div>
+            <div><p class="kpi-label">Total Tasks</p><h3 id="kpi-tasks">0</h3></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon"><i class="fa-solid fa-clock"></i></div>
+            <div><p class="kpi-label">Logged Hours</p><h3 id="kpi-hours">0 hrs</h3></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon"><i class="fa-solid fa-building"></i></div>
+            <div><p class="kpi-label">Total Clients</p><h3 id="kpi-clients">0</h3></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>Project Progress &amp; Budget Overview</h3>
+            <div id="dashboard-project-bars"></div>
+          </div>
+          <div class="card">
+            <h3>Upcoming Deadlines &amp; Milestones</h3>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead><tr><th>Milestone</th><th>Project</th><th>Due Date</th><th>Status</th></tr></thead>
+                <tbody id="dashboard-milestones"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. PROJECT MANAGEMENT (CRUD) -->
+      <section id="projects" class="module-section">
+        <div class="section-header">
+          <div class="filter-group">
+            <input type="text" id="project-search" class="search-input" placeholder="Search projects or clients..." />
+            <select id="project-status-filter" class="search-input">
+              <option value="All">All Statuses</option>
+              <option value="Planning">Planning</option>
+              <option value="In Progress">In Progress</option>
+              <option value="On Hold">On Hold</option>
+              <option value="Completed">Completed</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" onclick="openProjectModal()"><i class="fa-solid fa-plus"></i> New Project</button>
+        </div>
+        <div class="card table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr><th>ID</th><th>Project Name</th><th>Client</th><th>Budget</th><th>Timeline</th><th>Progress</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="projects-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 3. TASK MANAGEMENT (LIST + KANBAN VIEW) -->
+      <section id="tasks" class="module-section">
+        <div class="section-header">
+          <div class="filter-group">
+            <button class="btn btn-primary btn-sm" id="view-kanban-btn" onclick="switchTaskView('kanban')"><i class="fa-solid fa-table-columns"></i> Kanban Board</button>
+            <button class="btn btn-outline btn-sm" id="view-list-btn" onclick="switchTaskView('list')"><i class="fa-solid fa-list"></i> List View</button>
+          </div>
+          <button class="btn btn-primary" onclick="openTaskModal()"><i class="fa-solid fa-plus"></i> Assign Task</button>
+        </div>
+
+        <!-- Kanban View -->
+        <div id="kanban-board" class="kanban-grid">
+          <div class="kanban-col">
+            <div class="kanban-header">To Do <span id="count-todo" class="badge badge-blue">0</span></div>
+            <div id="col-todo" class="kanban-cards"></div>
+          </div>
+          <div class="kanban-col">
+            <div class="kanban-header">In Progress <span id="count-progress" class="badge badge-yellow">0</span></div>
+            <div id="col-progress" class="kanban-cards"></div>
+          </div>
+          <div class="kanban-col">
+            <div class="kanban-header">Completed <span id="count-done" class="badge badge-green">0</span></div>
+            <div id="col-done" class="kanban-cards"></div>
+          </div>
+        </div>
+
+        <!-- List View -->
+        <div id="task-list-view" class="card table-responsive hidden">
+          <table class="data-table">
+            <thead>
+              <tr><th>Task</th><th>Project</th><th>Assignee</th><th>Priority</th><th>Due Date</th><th>Hours</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="tasks-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 4. MILESTONE TRACKING -->
+      <section id="milestones" class="module-section">
+        <div class="card mb-20">
+          <h3>Add Project Milestone</h3>
+          <form id="milestone-form" class="inline-form">
+            <select id="ms-project-id" required></select>
+            <input type="text" id="ms-title" placeholder="Milestone Title (e.g., Beta Launch)" required />
+            <input type="text" id="ms-desc" placeholder="Deliverable description" required />
+            <input type="date" id="ms-due" required />
+            <button type="submit" class="btn btn-primary">Add Milestone</button>
+          </form>
+        </div>
+        <div class="card table-responsive">
+          <table class="data-table">
+            <thead><tr><th>ID</th><th>Project</th><th>Milestone</th><th>Description</th><th>Due Date</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="milestones-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 5. TIME TRACKING -->
+      <section id="timelogs" class="module-section">
+        <div class="card mb-20">
+          <h3>Log Work Hours</h3>
+          <form id="timelog-form" class="inline-form">
+            <select id="tl-task-id" required></select>
+            <select id="tl-user" required></select>
+            <input type="number" id="tl-hours" step="0.5" min="0.5" placeholder="Hours Spent" required />
+            <input type="date" id="tl-date" required />
+            <input type="text" id="tl-desc" placeholder="Work summary" required />
+            <button type="submit" class="btn btn-primary">Log Time</button>
+          </form>
+        </div>
+        <div class="card table-responsive">
+          <table class="data-table">
+            <thead><tr><th>Log ID</th><th>Task &amp; Project</th><th>Team Member</th><th>Date</th><th>Hours</th><th>Notes</th></tr></thead>
+            <tbody id="timelogs-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 6. CLIENT MANAGEMENT -->
+      <section id="clients" class="module-section">
+        <div class="card mb-20">
+          <h3>Add Client Organization</h3>
+          <form id="client-form" class="inline-form">
+            <input type="text" id="cl-name" placeholder="Contact Person" required />
+            <input type="text" id="cl-company" placeholder="Company Name" required />
+            <input type="email" id="cl-email" placeholder="Email Address" required />
+            <input type="text" id="cl-phone" placeholder="Phone Number" required />
+            <input type="text" id="cl-address" placeholder="City / Location" required />
+            <button type="submit" class="btn btn-primary">Add Client</button>
+          </form>
+        </div>
+        <div class="card table-responsive">
+          <table class="data-table">
+            <thead><tr><th>ID</th><th>Client Name</th><th>Company</th><th>Email &amp; Phone</th><th>Address</th><th>Active Projects</th><th>Action</th></tr></thead>
+            <tbody id="clients-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 7. FILE SHARING -->
+      <section id="files" class="module-section">
+        <div class="card mb-20">
+          <h3>Upload &amp; Share Project Deliverable</h3>
+          <form id="file-form" class="inline-form">
+            <select id="fl-project-id" required></select>
+            <input type="text" id="fl-name" placeholder="File Name (e.g., Wireframes_v2.fig)" required />
+            <select id="fl-type">
+              <option value="Design / Figma">Design / Figma</option>
+              <option value="PDF Specification">PDF Specification</option>
+              <option value="Source Archive (.zip)">Source Archive (.zip)</option>
+              <option value="Spreadsheet (.xlsx)">Spreadsheet (.xlsx)</option>
+            </select>
+            <input type="text" id="fl-size" placeholder="File Size (e.g., 4.5 MB)" value="4.5 MB" required />
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-upload"></i> Share File</button>
+          </form>
+        </div>
+        <div class="card table-responsive">
+          <table class="data-table">
+            <thead><tr><th>File Name</th><th>Project</th><th>Type</th><th>Size</th><th>Uploaded By</th><th>Date</th><th>Action</th></tr></thead>
+            <tbody id="files-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 8. TEAM MANAGEMENT -->
+      <section id="team" class="module-section">
+        <div class="card mb-20">
+          <h3>Add Team Member</h3>
+          <form id="team-form" class="inline-form">
+            <input type="text" id="tm-name" placeholder="Member Name" required />
+            <input type="email" id="tm-email" placeholder="Work Email" required />
+            <select id="tm-role">
+              <option value="Project Manager">Project Manager</option>
+              <option value="Developer">Developer</option>
+              <option value="Designer">Designer</option>
+              <option value="QA">QA</option>
+              <option value="Analyst">Analyst</option>
+            </select>
+            <button type="submit" class="btn btn-primary">Add Member</button>
+          </form>
+        </div>
+        <div class="card table-responsive">
+          <table class="data-table">
+            <thead><tr><th>ID</th><th>Member Name</th><th>Email</th><th>Role</th><th>Assigned Tasks</th><th>Total Hours</th></tr></thead>
+            <tbody id="team-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 9. PROJECT REPORTS -->
+      <section id="reports" class="module-section">
+        <div class="section-header">
+          <h3>Executive Project &amp; Time Reports</h3>
+          <button class="btn btn-primary" onclick="exportCSV()"><i class="fa-solid fa-download"></i> Export CSV Report</button>
+        </div>
+        <div class="kpi-grid" id="report-kpis"></div>
+        <div class="card table-responsive">
+          <h3>Project Financial &amp; Delivery Summary</h3>
+          <table class="data-table">
+            <thead><tr><th>Project</th><th>Client</th><th>Budget</th><th>Tasks Completed</th><th>Hours Logged</th><th>Status</th></tr></thead>
+            <tbody id="reports-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Project Modal -->
+  <div id="project-modal" class="modal hidden">
+    <div class="modal-content">
+      <h3 id="project-modal-title">Create New Project</h3>
+      <form id="project-form">
+        <input type="hidden" id="proj-id" />
+        <div class="form-group"><label>Project Name</label><input type="text" id="proj-name" required /></div>
+        <div class="form-group"><label>Description</label><input type="text" id="proj-desc" required /></div>
+        <div class="grid-2">
+          <div class="form-group"><label>Client</label><select id="proj-client" required></select></div>
+          <div class="form-group">
+            <label>Status</label>
+            <select id="proj-status">
+              <option value="Planning">Planning</option>
+              <option value="In Progress">In Progress</option>
+              <option value="On Hold">On Hold</option>
+              <option value="Completed">Completed</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group"><label>Budget ($ / ₹)</label><input type="text" id="proj-budget" value="$15,000" required /></div>
+          <div class="form-group"><label>Completion (%)</label><input type="number" id="proj-progress" min="0" max="100" value="0" required /></div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group"><label>Start Date</label><input type="date" id="proj-start" required /></div>
+          <div class="form-group"><label>End Date</label><input type="date" id="proj-end" required /></div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" onclick="closeModals()">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Project</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Task Modal -->
+  <div id="task-modal" class="modal hidden">
+    <div class="modal-content">
+      <h3>Assign Project Task</h3>
+      <form id="task-form">
+        <div class="form-group"><label>Project</label><select id="tk-project" required></select></div>
+        <div class="form-group"><label>Task Title</label><input type="text" id="tk-title" required /></div>
+        <div class="form-group"><label>Description</label><input type="text" id="tk-desc" required /></div>
+        <div class="grid-2">
+          <div class="form-group"><label>Assignee</label><select id="tk-assignee" required></select></div>
+          <div class="form-group">
+            <label>Priority</label>
+            <select id="tk-priority">
+              <option value="Critical">Critical</option>
+              <option value="High">High</option>
+              <option value="Medium" selected>Medium</option>
+              <option value="Low">Low</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Status</label>
+            <select id="tk-status">
+              <option value="To Do">To Do</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Completed">Completed</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Due Date</label><input type="date" id="tk-due" required /></div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" onclick="closeModals()">Cancel</button>
+          <button type="submit" class="btn btn-primary">Create Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
